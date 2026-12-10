@@ -62,6 +62,12 @@ Gemma 3 called the chart accurate and its labels clear. It suggested a lighter c
 
 [V1](results/basic/chart_v1.png) · [V2](results/basic/chart_v2.png) · [Raw reflection](results/basic/reflection.txt)
 
-The guided and alternate-reviewer runs are in progress.
+### Guided prompt, Gemma 3 review
+
+The guided prompt changed V1's title to “Recorded Coffee Sales Q1 2024 vs 2025.” It also introduced “USD” on the axis despite the CSV containing no currency field. Gemma 3 called the labels appropriate, criticized the dark bar color, and suggested a grid and a bar-width adjustment. The renderer already adds a subtle grid and holds the bar width fixed. V2 retained all four plotting arguments, including USD. The two rendered files have the same checksum.
+
+[V1](results/guided/chart_v1.png) · [V2](results/guided/chart_v2.png) · [Raw reflection](results/guided/reflection.txt)
+
+The alternate-reviewer run is in progress.
 
 Model references: [Qwen2.5-Coder](https://ollama.com/library/qwen2.5-coder), [Gemma 3](https://ollama.com/library/gemma3), and [Qwen2.5-VL](https://ollama.com/library/qwen2.5vl).
