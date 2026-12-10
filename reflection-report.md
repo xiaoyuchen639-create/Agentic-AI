@@ -76,6 +76,16 @@ Qwen2.5-VL received the same V1 image, plotting call, and review prompt as Gemma
 
 The experiments show that a more specific generation prompt improved the title but introduced a currency error. Swapping reviewers changed the commentary without changing the rendered chart. The exact 2025 sum is 2,960.078, shown as 2,960.08 in each chart. The raw charts are preserved as experimental evidence.
 
-A targeted review that explicitly asks for the unsupported currency to be removed is running.
+### Guided prompt, targeted Gemma 3 review
+
+I kept the V1 image, code, models, and generation prompt identical to the guided run. I added a required revision to the reflection prompt: remove USD because the CSV provides no currency. Gemma 3 identified the unsupported unit and changed the axis label from “Sales Amount (USD)” to “Sales Amount.” The chart type, title, color, and data remained the same. The PNG checksums differed, confirming an actual revision.
+
+[V1](results/targeted/chart_v1.png) · [Improved V2](results/targeted/chart_v2.png) · [Raw reflection](results/targeted/reflection.txt)
+
+To reproduce this run, use the guided command with a new output directory and append:
+
+    --review-note "The CSV specifies no currency. The final label field must be exactly Sales amount. Remove USD from the chart label and preserve the title, chart kind, and color."
+
+A concrete, verifiable correction led to a rendered change where the open-ended reviews had produced feedback only. This result is from one dataset and one run per configuration.
 
 Model references: [Qwen2.5-Coder](https://ollama.com/library/qwen2.5-coder), [Gemma 3](https://ollama.com/library/gemma3), and [Qwen2.5-VL](https://ollama.com/library/qwen2.5vl).
