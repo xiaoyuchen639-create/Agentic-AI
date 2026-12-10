@@ -1,0 +1,19 @@
+{
+  "generator": "gemma3:4b",
+  "reviewer": "gemma3:4b",
+  "prompt_style": "basic",
+  "summary": {
+    "2024": {
+      "total": "705.02",
+      "count": 206,
+      "first": "2024-03-01",
+      "last": "2024-03-31"
+    },
+    "2025": {
+      "total": "2960.078",
+      "count": 943,
+      "first": "2025-01-02",
+      "last": "2025-03-23"
+    }
+  }
+}

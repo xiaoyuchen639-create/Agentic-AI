@@ -1,0 +1,4 @@
+Compare recorded Q1 coffee sales for 2024 and 2025. Facts: {"2024": {"total": "705.02", "count": 206, "first": "2024-03-01", "last": "2024-03-31"}, "2025": {"total": "2960.078", "count": 943, "first": "2025-01-02", "last": "2025-03-23"}}. Data cover only part of both quarters. The renderer handles totals and dates. Choose the chart kind, title, axis label, and color as JSON fields. For kind, bar means vertical and barh means horizontal. Use Sales amount as the axis label when no currency is given.
+Review the attached chart and the actual V1 code:
+draw_chart('bar', 'Q1 Coffee Sales Comparison: 2024 vs 2025', 'Sales Amount', '#455A64')
+Give concrete feedback on accuracy, readability, labels, and color. Put the review in the feedback field and supply improved chart arguments. Preserve accurate elements.

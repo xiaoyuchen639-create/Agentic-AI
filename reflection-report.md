@@ -45,13 +45,23 @@ ollama pull qwen2.5vl:3b
 ```
 
 ```sh
-python reflection_lab.py --out runs/basic
-python reflection_lab.py --out runs/guided --prompt guided
-python reflection_lab.py --out runs/alternate --prompt guided --reviewer qwen2.5vl:3b
+python reflection_lab.py --out results/basic --generator gemma3:4b
+python reflection_lab.py --out results/guided --generator gemma3:4b --prompt guided
+python reflection_lab.py --out results/alternate --generator gemma3:4b --prompt guided --reviewer qwen2.5vl:3b
 ```
 
 The first two runs hold the models constant to compare prompts. The second and third hold the prompt and generation model constant to compare reviewers. Compare the two PNGs and the saved reflection in each directory. Record specific changes to titles, axis labels, chart layout, and color. Check the amounts and date ranges against the baseline.
 
-The original real-model generation attempts are recorded in runs/. Post-fix experiments are in progress in GitHub Codespaces. The baseline is verified, and the completed reruns will add V1, V2, and model feedback.
+## Live results
+
+The runs used CPU inference in GitHub Codespaces through a local Ollama server. Gemma 3 4B generated V1 in each successful rerun because the Qwen2.5-Coder download was slower to recover after the Codespace restarted.
+
+### Basic prompt, Gemma 3 review
+
+Gemma 3 called the chart accurate and its labels clear. It suggested a lighter color and a title that mentions partial coverage. Its proposed plotting call retained the same title, vertical bars, axis label, and slate color, so V2 implements none of those suggestions. This run illustrates that useful feedback and a changed chart are separate outcomes.
+
+[V1](results/basic/chart_v1.png) · [V2](results/basic/chart_v2.png) · [Raw reflection](results/basic/reflection.txt)
+
+The guided and alternate-reviewer runs are in progress.
 
 Model references: [Qwen2.5-Coder](https://ollama.com/library/qwen2.5-coder), [Gemma 3](https://ollama.com/library/gemma3), and [Qwen2.5-VL](https://ollama.com/library/qwen2.5vl).
