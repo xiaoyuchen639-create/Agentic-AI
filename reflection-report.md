@@ -68,6 +68,14 @@ The guided prompt changed V1's title to “Recorded Coffee Sales Q1 2024 vs 2025
 
 [V1](results/guided/chart_v1.png) · [V2](results/guided/chart_v2.png) · [Raw reflection](results/guided/reflection.txt)
 
-The alternate-reviewer run is in progress.
+### Guided prompt, Qwen2.5-VL review
+
+Qwen2.5-VL received the same V1 image, plotting call, and review prompt as Gemma 3. It found the color contrast adequate, asked for clearer date labels, and suggested a legend conditional on multiple series. The chart has one series. It retained the unsupported USD label and returned the same plotting arguments. V1 and V2 match byte for byte.
+
+[V1](results/alternate/chart_v1.png) · [V2](results/alternate/chart_v2.png) · [Raw reflection](results/alternate/reflection.txt)
+
+The experiments show that a more specific generation prompt improved the title but introduced a currency error. Swapping reviewers changed the commentary without changing the rendered chart. The exact 2025 sum is 2,960.078, shown as 2,960.08 in each chart. The raw charts are preserved as experimental evidence.
+
+A targeted review that explicitly asks for the unsupported currency to be removed is running.
 
 Model references: [Qwen2.5-Coder](https://ollama.com/library/qwen2.5-coder), [Gemma 3](https://ollama.com/library/gemma3), and [Qwen2.5-VL](https://ollama.com/library/qwen2.5vl).

@@ -117,7 +117,7 @@ def render_chart(arguments, summary, path):
         plt.close(fig)
 
 
-def run_workflow(dataset, output, generator, reviewer, prompt_style):
+def run_workflow(dataset, output, generator, reviewer, prompt_style, review_note=""):
     """Generate and render V1, then review its image and code and render V2."""
     summary = summarize_sales(dataset)
     output.mkdir(parents=True, exist_ok=False)
@@ -148,6 +148,8 @@ def run_workflow(dataset, output, generator, reviewer, prompt_style):
         "Give concrete feedback on accuracy, readability, labels, and color. "
         "Put the review in the feedback field and supply improved chart arguments. Preserve accurate elements."
     )
+    if review_note:
+        review_prompt += f"\nRequired revision: {review_note}"
     (output / "reflection_prompt.txt").write_text(review_prompt, encoding="utf-8")
     review = ask_model(reviewer, review_prompt, chart_v1)
     (output / "reflection.txt").write_text(review, encoding="utf-8")
@@ -155,7 +157,7 @@ def run_workflow(dataset, output, generator, reviewer, prompt_style):
     (output / "chart_v2.py").write_text(code_v2 + "\n", encoding="utf-8")
     render_chart(arguments, summary, output / "chart_v2.png")
     (output / "run.json").write_text(json.dumps({
-        "generator": generator, "reviewer": reviewer, "prompt_style": prompt_style,
+        "generator": generator, "reviewer": reviewer, "prompt_style": prompt_style, "review_note": review_note,
         "summary": summary,
     }, indent=2), encoding="utf-8")
 
@@ -168,8 +170,9 @@ def main():
     parser.add_argument("--generator", default="qwen2.5-coder:1.5b")
     parser.add_argument("--reviewer", default="gemma3:4b")
     parser.add_argument("--prompt", choices=["basic", "guided"], default="basic")
+    parser.add_argument("--review-note", default="", help="An explicit revision to test during reflection.")
     args = parser.parse_args()
-    run_workflow(args.data, args.out, args.generator, args.reviewer, args.prompt)
+    run_workflow(args.data, args.out, args.generator, args.reviewer, args.prompt, args.review_note)
 
 
 if __name__ == "__main__":

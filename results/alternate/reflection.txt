@@ -1,0 +1,7 @@
+{
+  "kind": "bar",
+  "title": "Recorded Coffee Sales Q1 2024 vs 2025",
+  "label": "Sales Amount (USD)",
+  "color": "#455A64",
+  "feedback": "The chart is accurate in representing the recorded coffee sales for Q1 2024 and 2025. The title and axis labels are clear and concise. The color contrast is good, making the chart easy to read. However, the labels for the years and dates could be more descriptive to help viewers understand the context better. Additionally, the chart could benefit from a legend to clarify the data points if there are multiple series or subcategories."
+}
