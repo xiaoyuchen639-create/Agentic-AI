@@ -1,0 +1,66 @@
+\documentclass[10pt,letterpaper]{article}
+\usepackage[margin=0.75in]{geometry}
+\usepackage{booktabs,tabularx}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\pagestyle{empty}
+\begin{document}
+\begin{center}
+{\Large\bfseries Agentic AI: Reflection on Chart Generation}\par
+\vspace{3pt}
+Xiaoyu Chen and Yuelin Li
+\end{center}
+
+\textbf{Objective.} Generate and render a draft chart (V1) comparing recorded Q1
+coffee sales, then send both the image and its plotting call to a vision-language
+model for feedback and revised parameters. Render the revised chart (V2) and
+compare the two versions. We ran the models using Ollama in GitHub Codespaces.
+
+\textbf{Table 1. Recorded Q1 sales}\par
+\begin{tabularx}{\linewidth}{@{}lXrr@{}}
+\toprule
+Year & Date range in the CSV & Transactions & Sum of prices \\
+\midrule
+2024 & March 1--31 & 206 & 705.02 \\
+2025 & January 2--March 23 & 943 & 2,960.08 \\
+\bottomrule
+\end{tabularx}
+
+Both years have partial Q1 coverage. Amounts are rounded to two decimal places
+for display. The CSV does not specify a currency.
+
+\textbf{Table 2. Live prompt and reviewer experiments}\par
+\begin{tabularx}{\linewidth}{@{}p{0.18\linewidth}p{0.19\linewidth}X@{}}
+\toprule
+Prompt & Reviewer & Observed result \\
+\midrule
+Basic & Gemma 3 4B & Suggested a lighter color and a title noting partial coverage. V2 matched V1. \\
+Guided & Gemma 3 4B & V1 added \emph{Recorded} to the title and introduced an unsupported USD label. V2 matched V1. \\
+Guided & Qwen2.5-VL 3B & Reviewed the identical guided V1 and suggested clearer date labels. V2 matched V1. \\
+Targeted review & Gemma 3 4B & A request to remove USD changed the axis label to \emph{Sales Amount}. V2 kept the title, color, layout, and totals. \\
+\bottomrule
+\end{tabularx}
+
+Gemma 3 4B generated V1 in all four completed runs. An earlier Qwen2.5-Coder
+attempt returned a raw Matplotlib call that the parser rejected. We then
+constrained the model response with a JSON schema.
+
+\textbf{Function-by-function.}
+\texttt{summarize\_sales} reads, filters, and aggregates Q1 transactions.
+\texttt{ask\_model} sends the prompt and includes the V1 PNG for review.
+\texttt{chart\_code\_from\_response} converts model JSON into a plotting call.
+\texttt{parse\_chart\_code} validates that call and extracts its literal arguments.
+\texttt{render\_chart} draws and saves the chart with Matplotlib.
+\texttt{run\_workflow} coordinates both passes and saves the prompts, responses,
+code, and figures. \texttt{main} reads command-line options and starts the run.
+
+\textbf{Conclusion.} The open-ended reviews produced suggestions without
+changing the charts. The targeted review turned a specific, verifiable
+correction into a visible change. The comparison covers one dataset and one
+run per configuration.
+
+\href{https://github.com/xiaoyuchen639-create/Agentic-AI/tree/main/results}{Experiment files}
+\quad
+\href{https://github.com/xiaoyuchen639-create/Agentic-AI/blob/main/results/targeted/chart_v2.png}{Improved chart (V2)}
+\end{document}
