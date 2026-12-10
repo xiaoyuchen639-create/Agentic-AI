@@ -36,12 +36,29 @@ def ask_model(model, prompt, image=None):
     message = {"role": "user", "content": prompt}
     if image is not None:
         message["images"] = [base64.b64encode(image.read_bytes()).decode("ascii")]
-    payload = {"model": model, "messages": [message], "stream": False,
+    fields = {
+        "kind": {"type": "string", "enum": ["bar", "barh"]},
+        "title": {"type": "string"},
+        "label": {"type": "string"},
+        "color": {"type": "string", "enum": ["#00796B", "#1565C0", "#6A1B9A", "#455A64"]},
+    }
+    if image is not None:
+        fields["feedback"] = {"type": "string"}
+    schema = {"type": "object", "properties": fields, "required": list(fields),
+              "additionalProperties": False}
+    payload = {"format": schema, "model": model, "messages": [message], "stream": False,
                "options": {"temperature": 0, "seed": 42}}
     request = Request("http://127.0.0.1:11434/api/chat",
                       data=json.dumps(payload).encode(), headers={"Content-Type": "application/json"})
     with urlopen(request, timeout=600) as response:
         return json.load(response)["message"]["content"]
+
+
+def chart_code_from_response(reply):
+    """Convert model-selected chart arguments into the lab's tagged Python call."""
+    result = json.loads(reply)
+    args = ", ".join(repr(result[field]) for field in ("kind", "title", "label", "color"))
+    return f"<execute_python>draw_chart({args})</execute_python>"
 
 
 def parse_chart_code(reply):
@@ -107,9 +124,9 @@ def run_workflow(dataset, output, generator, reviewer, prompt_style):
     task = (
         f"Compare recorded Q1 coffee sales for 2024 and 2025. Facts: {json.dumps(summary)}. "
         "Data cover only part of both quarters. The renderer handles totals and dates. "
-        "Return Python inside <execute_python> tags as one literal function call: "
-        'draw_chart("bar", "Title", "Sales amount", "#00796B"). '
-        'Choose "bar" or "barh" and a valid matplotlib color.'
+        "Choose the chart kind, title, axis label, and color as JSON fields. "
+        "For kind, bar means vertical and barh means horizontal. "
+        "Use Sales amount as the axis label when no currency is given."
     )
     if prompt_style == "guided":
         task += (
@@ -117,11 +134,11 @@ def run_workflow(dataset, output, generator, reviewer, prompt_style):
             "the sales amount, and a color with clear contrast on white."
         )
 
-    generation_prompt = task + " Return the tagged call only."
+    generation_prompt = task + " Return only the structured chart arguments."
     (output / "generation_prompt.txt").write_text(generation_prompt, encoding="utf-8")
     first = ask_model(generator, generation_prompt)
     (output / "v1_response.txt").write_text(first, encoding="utf-8")
-    code_v1, arguments = parse_chart_code(first)
+    code_v1, arguments = parse_chart_code(chart_code_from_response(first))
     (output / "chart_v1.py").write_text(code_v1 + "\n", encoding="utf-8")
     chart_v1 = output / "chart_v1.png"
     render_chart(arguments, summary, chart_v1)
@@ -129,12 +146,12 @@ def run_workflow(dataset, output, generator, reviewer, prompt_style):
     review_prompt = (
         task + f"\nReview the attached chart and the actual V1 code:\n{code_v1}\n"
         "Give concrete feedback on accuracy, readability, labels, and color. "
-        "Then provide an improved tagged call. Preserve accurate elements."
+        "Put the review in the feedback field and supply improved chart arguments. Preserve accurate elements."
     )
     (output / "reflection_prompt.txt").write_text(review_prompt, encoding="utf-8")
     review = ask_model(reviewer, review_prompt, chart_v1)
     (output / "reflection.txt").write_text(review, encoding="utf-8")
-    code_v2, arguments = parse_chart_code(review)
+    code_v2, arguments = parse_chart_code(chart_code_from_response(review))
     (output / "chart_v2.py").write_text(code_v2 + "\n", encoding="utf-8")
     render_chart(arguments, summary, output / "chart_v2.png")
     (output / "run.json").write_text(json.dumps({

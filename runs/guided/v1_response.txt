@@ -1,0 +1,1 @@
+<execute_python>plt.bar(range(len(data["2024"]["total"])), data["2024"]["total"], color="#00796B")</execute_python>
